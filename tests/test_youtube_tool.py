@@ -44,3 +44,12 @@ def test_pick_caption_language_prefers_hindi_when_asked():
     assert pick_caption_language(info, "hi") == "hi"
     assert pick_caption_language(info, "auto") == "en"
     assert pick_caption_language(info, "fr") is None
+
+
+def test_extractor_options_try_multiple_player_clients():
+    from youtube_tool import extractor_options
+    clients = extractor_options()["extractor_args"]["youtube"]["player_client"]
+    # GitHub Actions jaise datacenter IPs par default (tv/visionos) clients
+    # refuse ho sakte hain, isliye extra clients zaroor hone chahiye.
+    assert "default" in clients
+    assert {"android", "ios", "mweb"} <= set(clients)
