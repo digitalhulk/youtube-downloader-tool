@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "youtube-downloader-tool"
+version = "1.0.0"
+description = "Download MP4, MP3 and clean transcripts from a YouTube link — via GitHub Actions or a local CLI."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Sumit Dhariyal" }]
+keywords = ["youtube", "downloader", "mp3", "mp4", "transcript", "yt-dlp", "github-actions"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Video",
+]
+dependencies = ["yt-dlp[default]>=2025.1.1"]
+
+[project.urls]
+Homepage = "https://github.com/digitalhulk/youtube-downloader-tool"
+Repository = "https://github.com/digitalhulk/youtube-downloader-tool"
+Issues = "https://github.com/digitalhulk/youtube-downloader-tool/issues"
+
+[project.scripts]
+youtube-tool = "youtube_tool:main"
+
+[tool.setuptools]
+py-modules = ["youtube_tool"]
