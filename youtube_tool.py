@@ -48,6 +48,29 @@ def safe_name(text: str, fallback: str = "youtube-video") -> str:
     return (text[:90].strip() or fallback)
 
 
+def extractor_options() -> dict:
+    """YouTube extraction ko datacenter IPs (GitHub Actions) par robust banao.
+
+    Naye yt-dlp mein logged-out default player clients sirf tv/visionos
+    hote hain, jinhe YouTube aksar GitHub runner jaise datacenter IPs par
+    refuse kar deta hai ("Failed to extract any player response").
+    Default ke saath android/ios/mweb/web_safari bhi try karne se kisi
+    ek client ke jawab dene ke chances badh jate hain.
+    """
+    return {
+        "extractor_args": {
+            "youtube": {
+                "player_client": [
+                    "default", "android", "ios", "mweb", "web_safari",
+                ],
+            },
+        },
+        "retries": 5,
+        "extractor_retries": 5,
+        "fragment_retries": 5,
+    }
+
+
 def base_options(output_dir: Path, start: float | None, end: float | None) -> dict:
     opts: dict = {
         "outtmpl": str(output_dir / "%(title).90s [%(id)s].%(ext)s"),
@@ -56,6 +79,7 @@ def base_options(output_dir: Path, start: float | None, end: float | None) -> di
         "no_warnings": False,
         "restrictfilenames": False,
         "windowsfilenames": True,
+        **extractor_options(),
     }
     if start is not None or end is not None:
         opts["download_ranges"] = download_range_func(
@@ -170,7 +194,8 @@ def vtt_to_text(vtt: str, timestamps: bool = False) -> str:
 def download_transcript(url: str, output_dir: Path, language: str,
                         timestamps: bool) -> Path:
     print("\nTranscript dhoondha ja raha hai...")
-    probe_opts = {"quiet": True, "no_warnings": True, "noplaylist": True, "skip_download": True}
+    probe_opts = {"quiet": True, "no_warnings": True, "noplaylist": True,
+                  "skip_download": True, **extractor_options()}
     with yt_dlp.YoutubeDL(probe_opts) as ydl:
         info = ydl.extract_info(url, download=False)
 
@@ -200,6 +225,7 @@ def download_transcript(url: str, output_dir: Path, language: str,
         "subtitleslangs": [lang],
         "subtitlesformat": "vtt/best",
         "outtmpl": temp_template,
+        **extractor_options(),
     }
     with yt_dlp.YoutubeDL(opts) as ydl:
         ydl.download([url])
