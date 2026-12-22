@@ -48,7 +48,14 @@ YouTube link ──▶ GitHub Actions runner ──▶ yt-dlp + ffmpeg ──▶
 You need [Python 3.10+](https://www.python.org/downloads/) and [ffmpeg](https://ffmpeg.org/download.html).
 
 ```bash
-# Clone and install as a package
+# Install straight from GitHub (no clone needed)
+pip install git+https://github.com/digitalhulk/youtube-downloader-tool.git
+
+# …or grab the wheel from the latest release
+# https://github.com/digitalhulk/youtube-downloader-tool/releases
+pip install youtube_downloader_tool-1.0.0-py3-none-any.whl
+
+# …or clone and install as a package
 git clone https://github.com/digitalhulk/youtube-downloader-tool.git
 cd youtube-downloader-tool
 pip install .
