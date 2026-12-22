@@ -1,0 +1,92 @@
+name: YouTube Downloader
+
+on:
+  workflow_dispatch:
+    inputs:
+      youtube_url:
+        description: "YouTube video ka link"
+        required: true
+        type: string
+      format:
+        description: "Kya download karna hai?"
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - mp4
+          - mp3
+          - transcript
+      quality:
+        description: "MP4 quality"
+        required: true
+        default: "720"
+        type: choice
+        options:
+          - best
+          - "1080"
+          - "720"
+          - "480"
+          - "360"
+      language:
+        description: "Transcript language (auto, hi, en...)"
+        required: true
+        default: auto
+        type: string
+      timestamps:
+        description: "Transcript mein timestamps rakhoon?"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Code checkout karo
+        uses: actions/checkout@v4
+
+      - name: Python setup karo
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Deno setup karo (YouTube extraction ke liye)
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: ffmpeg aur yt-dlp install karo
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install -r requirements.txt
+
+      - name: Download karo
+        env:
+          YOUTUBE_URL: ${{ inputs.youtube_url }}
+          FORMAT: ${{ inputs.format }}
+          QUALITY: ${{ inputs.quality }}
+          LANGUAGE: ${{ inputs.language }}
+          TIMESTAMPS: ${{ inputs.timestamps }}
+        run: |
+          EXTRA=""
+          if [ "$TIMESTAMPS" = "true" ]; then EXTRA="--timestamps"; fi
+          python youtube_tool.py "$YOUTUBE_URL" \
+            --format "$FORMAT" \
+            --quality "$QUALITY" \
+            --lang "$LANGUAGE" \
+            --output downloads \
+            $EXTRA
+
+      - name: Files artifact mein upload karo
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-download
+          path: downloads/
+          if-no-files-found: error
+          retention-days: 7
