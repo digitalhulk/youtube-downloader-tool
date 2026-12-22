@@ -16,7 +16,7 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Topic :: Multimedia :: Video",
 ]
-dependencies = ["yt-dlp[default]>=2025.1.1"]
+dependencies = ["yt-dlp[default]>=2026.12.12"]
 
 [project.urls]
 Homepage = "https://github.com/digitalhulk/youtube-downloader-tool"
